@@ -47,7 +47,7 @@ export default async function BrandsPage() {
             {brands.map((brand) => (
               <Link
                 key={brand._id}
-                href={`/products?brand=${brand._id}`}
+                href={`/brands/${brand._id}`}
                 className="group bg-white rounded-2xl border border-gray-100 p-4 sm:p-5 shadow-sm hover:shadow-xl hover:border-violet-200 transition-all duration-300 hover:-translate-y-1"
               >
                 <div className="aspect-square rounded-xl overflow-hidden bg-gray-50 mb-3 p-4 flex items-center justify-center">

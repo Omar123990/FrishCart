@@ -1,7 +1,7 @@
 import { ProductsResponse } from "@/types";
-import { ProductResponse } from "@/types/product";
 
-const BASE_URL = "https://ecommerce.routemisr.com/api/v1";
+const DEFAULT_BASE_URL = "https://ecommerce.routemisr.com/api/v1";
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL || DEFAULT_BASE_URL;
 
 export async function getCategories() {
   const res = await fetch(`${BASE_URL}/categories`);
@@ -10,10 +10,24 @@ export async function getCategories() {
 }
 
 export async function getProduct(id: string) {
+  if (!id) {
+    return null;
+  }
+
   try {
-    const res = await fetch(`${BASE_URL}/products/${id}`);
-    const data: ProductResponse = await res.json();
-    return data.data;
+    const res = await fetch(`${BASE_URL}/products/${encodeURIComponent(id)}`, {
+      cache: "no-store",
+    });
+
+    if (!res.ok) {
+      console.error(
+        `Product fetch failed: ${res.status} ${res.statusText} for id=${id}`,
+      );
+      return null;
+    }
+
+    const data = await res.json();
+    return data?.data ?? null;
   } catch (error) {
     console.error("Error fetching product:", error);
     return null;
@@ -104,6 +118,11 @@ export async function getCart(token: string) {
       token,
     },
   });
+
+  if (!res.ok) {
+    return { status: "error", message: "Unable to load cart" };
+  }
+
   const data = await res.json();
   return data;
 }
@@ -111,6 +130,11 @@ export async function getCartItems(token: string) {
   const res = await fetch("https://ecommerce.routemisr.com/api/v2/cart", {
     headers: { token },
   });
+
+  if (!res.ok) {
+    return { status: "error", message: "Unable to load cart items" };
+  }
+
   return res.json();
 }
 
@@ -118,6 +142,11 @@ export async function getWishlistProducts(token: string) {
   const res = await fetch("https://ecommerce.routemisr.com/api/v1/wishlist", {
     headers: { token },
   });
+
+  if (!res.ok) {
+    return { status: "error", message: "Unable to load wishlist", data: [] };
+  }
+
   const data = await res.json();
   return data;
 }
@@ -190,8 +219,13 @@ export async function createOnlineOrder(
   shippingAddress: { city: string; details: string; phone: string },
   token: string,
 ) {
+  const baseUrl =
+    typeof window !== "undefined"
+      ? window.location.origin
+      : "http://localhost:3000";
+
   const res = await fetch(
-    `https://ecommerce.routemisr.com/api/v1/orders/checkout-session/${cartId}?url=http://localhost:3000`,
+    `https://ecommerce.routemisr.com/api/v1/orders/checkout-session/${cartId}?url=${baseUrl}`,
     {
       method: "POST",
       headers: { token, "Content-Type": "application/json" },
@@ -204,4 +238,25 @@ export async function getBrands() {
   const res = await fetch("https://ecommerce.routemisr.com/api/v1/brands");
   const data = await res.json();
   return data.data;
+}
+
+export async function getBrandById(brandId: string) {
+  const res = await fetch(
+    `https://ecommerce.routemisr.com/api/v1/brands/${brandId}`,
+  );
+  const data = await res.json();
+  return data.data;
+}
+
+export async function getUserOrders(userId: string, token: string) {
+  const res = await fetch(
+    `https://ecommerce.routemisr.com/api/v1/orders/user/${userId}`,
+    {
+      headers: { token },
+    },
+  );
+  if (!res.ok) {
+    throw new Error("Failed to fetch orders");
+  }
+  return res.json();
 }

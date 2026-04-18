@@ -4,12 +4,15 @@ import Image from "next/image";
 import Link from "next/link";
 import Cookies from "js-cookie";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   getCartItems,
   updateCartItem,
   removeCartItem,
   clearCart,
-} from "@/components/services/apiCall"; 
+} from "@/components/services/apiCall";
+import { useCart } from "@/context/CartContext";
+import PageLoader from "@/components/ui/PageLoader";
 import toast from "react-hot-toast";
 
 interface CartItem {
@@ -41,10 +44,12 @@ export default function CartPage() {
   const [isLoading, setIsLoading] = useState(true);
 
   const token = Cookies.get("token");
+  const router = useRouter();
+  const { refreshCart } = useCart();
 
   useEffect(() => {
     if (!token) {
-      setIsLoading(false);
+      router.replace("/login");
       return;
     }
 
@@ -64,7 +69,7 @@ export default function CartPage() {
     };
 
     fetchCart();
-  }, [token]);
+  }, [token, router]);
 
   const handleUpdateQuantity = async (productId: string, count: number) => {
     if (!token || count < 1) return;
@@ -73,6 +78,7 @@ export default function CartPage() {
       const response = await updateCartItem(productId, count, token);
       if (response?.data) {
         setCartData(response as CartData);
+        refreshCart();
       }
     } catch (error) {
       console.error("Error updating item:", error);
@@ -87,6 +93,7 @@ export default function CartPage() {
       const response = await removeCartItem(productId, token);
       if (response?.data) {
         setCartData(response as CartData);
+        refreshCart();
       }
     } catch (error) {
       console.error("Error removing item:", error);
@@ -100,6 +107,7 @@ export default function CartPage() {
     try {
       await clearCart(token);
       setCartData(null);
+      refreshCart();
     } catch (error) {
       console.error("Error clearing cart:", error);
     }
@@ -118,13 +126,7 @@ export default function CartPage() {
   );
   const isFreeShipping = totalCartPrice >= FREE_SHIPPING_THRESHOLD;
 
-  if (isLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
-      </div>
-    );
-  }
+  if (isLoading) return <PageLoader />;
 
   return (
     <section className="bg-gray-50 min-h-screen py-8">

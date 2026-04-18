@@ -1,5 +1,4 @@
 "use client";
-export const dynamic = "force-dynamic";
 
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
@@ -12,7 +11,7 @@ import { useSession } from "next-auth/react";
 
 import { useWishlist } from "@/context/WishlistContext";
 import { useCart } from "@/context/CartContext";
-import Loader from "@/components/ui/Loader";
+import PageLoader from "@/components/ui/PageLoader";
 
 import { Product } from "@/types";
 import {
@@ -32,8 +31,7 @@ interface CustomSession {
   accessToken?: string;
 }
 
-
-export default function ProductsPage() {
+export default function ProductsClient() {
   const searchParams = useSearchParams();
   const categoryId = searchParams.get("category");
 
@@ -175,7 +173,7 @@ export default function ProductsPage() {
     }
   };
 
-  if (loading) return <Loader />;
+  if (loading) return <PageLoader />;
 
   return (
     <div className="min-h-screen bg-gray-50/50">
@@ -218,6 +216,8 @@ export default function ProductsPage() {
                     src={products[0].category.image}
                     alt={products[0].category.name}
                     fill
+                    loading="eager"
+                    sizes="(max-width: 768px) 100vw, 20vw"
                     className="object-cover opacity-90 hover:opacity-100 transition-opacity"
                   />
                 </>
@@ -339,6 +339,8 @@ export default function ProductsPage() {
                         alt={product.title}
                         width={300}
                         height={300}
+                        unoptimized
+                        loading="lazy"
                         className="w-full h-48 object-contain cursor-pointer"
                       />
                     </Link>

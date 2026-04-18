@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
   User,
@@ -9,6 +9,7 @@ import {
   LogOut,
   Heart,
   ShoppingCart,
+  ChevronDown,
 } from "lucide-react";
 import Image from "next/image";
 import { removeToken } from "@/lib/auth";
@@ -32,12 +33,27 @@ const navLinks = [
 export default function Navbar() {
   const [showTop, setShowTop] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const profileRef = useRef<HTMLDivElement | null>(null);
   const { user } = useAuth();
 
   const handleLogout = () => {
     removeToken();
     signOut({ callbackUrl: "/" });
   };
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        profileRef.current &&
+        !profileRef.current.contains(event.target as Node)
+      ) {
+        setProfileOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => setShowTop(window.scrollY < 50);
@@ -321,39 +337,47 @@ export default function Navbar() {
                 <p className="text-xs font-semibold text-gray-700">24/7 Help</p>
               </div>
             </div>
+            <Link
+              href="/wishlist"
+              className="relative p-2.5 rounded-full hover:bg-gray-100 transition-colors group"
+            >
+              <WishlistIcon />
+            </Link>
+
+            <Link
+              href="/cart"
+              className="relative p-2.5 rounded-full hover:bg-gray-100 transition-colors group"
+            >
+              <svg
+                width="25"
+                height="21"
+                viewBox="0 0 25 21"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                className="svg-inline--fa fa-cart-shopping text-xl text-gray-500 group-hover:text-green-600 transition-colors"
+              >
+                <path
+                  d="M0.9375 0C0.417969 0 0 0.417969 0 0.9375C0 1.45703 0.417969 1.875 0.9375 1.875H2.70703C2.85938 1.875 2.98828 1.98438 3.01562 2.13281L5.05078 13.3164C5.29297 14.6523 6.45703 15.625 7.81641 15.625H17.8125C18.332 15.625 18.75 15.207 18.75 14.6875C18.75 14.168 18.332 13.75 17.8125 13.75H7.81641C7.36328 13.75 6.97656 13.4258 6.89453 12.9805L6.69531 11.875H18.5547C19.7578 11.875 20.7891 11.0195 21.0117 9.83594L22.2227 3.35547C22.3672 2.58594 21.7773 1.875 20.9922 1.875H4.87109L4.85547 1.79688C4.66797 0.757812 3.76172 0 2.70312 0H0.9375ZM8.125 20.625C8.62228 20.625 9.09919 20.4275 9.45083 20.0758C9.80246 19.7242 10 19.2473 10 18.75C10 18.2527 9.80246 17.7758 9.45083 17.4242C9.09919 17.0725 8.62228 16.875 8.125 16.875C7.62772 16.875 7.15081 17.0725 6.79917 17.4242C6.44754 17.7758 6.25 18.2527 6.25 18.75C6.25 19.2473 6.44754 19.7242 6.79917 20.0758C7.15081 20.4275 7.62772 20.625 8.125 20.625ZM16.875 20.625C17.3723 20.625 17.8492 20.4275 18.2008 20.0758C18.5525 19.7242 18.75 19.2473 18.75 18.75C18.75 18.2527 18.5525 17.7758 18.2008 17.4242C17.8492 17.0725 17.3723 16.875 16.875 16.875C16.3777 16.875 15.9008 17.0725 15.5492 17.4242C15.1975 17.7758 15 18.2527 15 18.75C15 19.2473 15.1975 19.7242 15.5492 20.0758C15.9008 20.4275 16.3777 20.625 16.875 20.625Z"
+                  fill="currentColor"
+                />
+              </svg>
+
+              <span className="absolute top-0.5 right-0.5 bg-green-600 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-medium">
+                {cartCount}
+              </span>
+            </Link>
+
             {user ? (
-              <>
-                <Link href="/wishlist">
-                  <WishlistIcon />
-                </Link>
-
-                <Link
-                  href="/cart"
-                  className="relative p-2.5 rounded-full hover:bg-gray-100 transition-colors group"
-                >
-                  <svg
-                    width="25"
-                    height="21"
-                    viewBox="0 0 25 21"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="svg-inline--fa fa-cart-shopping text-xl text-gray-500 group-hover:text-green-600 transition-colors"
-                  >
-                    <path
-                      d="M0.9375 0C0.417969 0 0 0.417969 0 0.9375C0 1.45703 0.417969 1.875 0.9375 1.875H2.70703C2.85938 1.875 2.98828 1.98438 3.01562 2.13281L5.05078 13.3164C5.29297 14.6523 6.45703 15.625 7.81641 15.625H17.8125C18.332 15.625 18.75 15.207 18.75 14.6875C18.75 14.168 18.332 13.75 17.8125 13.75H7.81641C7.36328 13.75 6.97656 13.4258 6.89453 12.9805L6.69531 11.875H18.5547C19.7578 11.875 20.7891 11.0195 21.0117 9.83594L22.2227 3.35547C22.3672 2.58594 21.7773 1.875 20.9922 1.875H4.87109L4.85547 1.79688C4.66797 0.757812 3.76172 0 2.70312 0H0.9375ZM8.125 20.625C8.62228 20.625 9.09919 20.4275 9.45083 20.0758C9.80246 19.7242 10 19.2473 10 18.75C10 18.2527 9.80246 17.7758 9.45083 17.4242C9.09919 17.0725 8.62228 16.875 8.125 16.875C7.62772 16.875 7.15081 17.0725 6.79917 17.4242C6.44754 17.7758 6.25 18.2527 6.25 18.75C6.25 19.2473 6.44754 19.7242 6.79917 20.0758C7.15081 20.4275 7.62772 20.625 8.125 20.625ZM16.875 20.625C17.3723 20.625 17.8492 20.4275 18.2008 20.0758C18.5525 19.7242 18.75 19.2473 18.75 18.75C18.75 18.2527 18.5525 17.7758 18.2008 17.4242C17.8492 17.0725 17.3723 16.875 16.875 16.875C16.3777 16.875 15.9008 17.0725 15.5492 17.4242C15.1975 17.7758 15 18.2527 15 18.75C15 19.2473 15.1975 19.7242 15.5492 20.0758C15.9008 20.4275 16.3777 20.625 16.875 20.625Z"
-                      fill="currentColor"
-                    />
-                  </svg>
-
-                  <span className="absolute top-0.5 right-0.5 bg-green-600 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-medium">
-                    {cartCount}
-                  </span>
-                </Link>
-              </>
+              <Link
+                href="/account"
+                className="hidden lg:flex items-center gap-2 bg-white border border-gray-200 text-gray-700 px-4 py-2 rounded-full text-sm font-semibold hover:shadow-sm transition-all"
+              >
+                <User size={14} /> My Account
+              </Link>
             ) : (
               <Link
                 href="/login"
-                className="hidden lg:flex items-center gap-2   bg-green-600 text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-green-700 active:scale-95 transition-all"
+                className="hidden lg:flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-full text-sm font-semibold hover:bg-green-700 active:scale-95 transition-all"
               >
                 <User size={14} /> Sign In
               </Link>
@@ -369,7 +393,6 @@ export default function Navbar() {
           </div>
         </div>
       </nav>
-
 
       <div
         onClick={() => setMenuOpen(false)}
@@ -444,55 +467,57 @@ export default function Navbar() {
             <div className="px-4 border-b border-gray-100">
               <div className="py-4 space-y-1">
                 <Link
-                  href={`/wishlist`}
+                  href={`/account`}
+                  onClick={() => setMenuOpen(false)}
                   className="flex items-center justify-between px-4 py-3 rounded-xl hover:bg-green-50 transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-red-50 flex items-center justify-center">
-                      <Heart size={18} className="text-red-500" />
+                    <div className="w-9 h-9 rounded-full bg-[#E0F2FE] flex items-center justify-center">
+                      <User size={18} className="text-sky-500" />
                     </div>
-                    <span className="font-medium text-gray-700">Wishlist</span>
+                    <span className="font-medium text-gray-700">
+                      My Profile
+                    </span>
                   </div>
+                </Link>
+                <Link
+                  href={`/orders`}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center justify-between px-4 py-3 rounded-xl hover:bg-green-50 transition-colors"
+                >
+                  <span className="font-medium text-gray-700">My Orders</span>
+                </Link>
+                <Link
+                  href={`/wishlist`}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center justify-between px-4 py-3 rounded-xl hover:bg-green-50 transition-colors"
+                >
+                  <span className="font-medium text-gray-700">My Wishlist</span>
                   <span className="bg-red-500 py-1 px-2.5 rounded-full text-white text-[11px] font-bold">
                     {wishlistCount}
                   </span>
                 </Link>
-
                 <Link
-                  href={`/cart`}
+                  href={`/account#addresses`}
+                  onClick={() => setMenuOpen(false)}
                   className="flex items-center justify-between px-4 py-3 rounded-xl hover:bg-green-50 transition-colors"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-[#F0FDF4] flex items-center justify-center">
-                      <ShoppingCart size={18} className="text-[#16A34A]" />
-                    </div>
-                    <span className="font-medium text-gray-700">Cart</span>
-                  </div>
-                  <span className="bg-green-500 py-1 px-2.5 rounded-full text-white text-[11px] font-bold">
-                    {cartCount}
-                  </span>
+                  <span className="font-medium text-gray-700">Addresses</span>
+                </Link>
+                <Link
+                  href={`/account#settings`}
+                  onClick={() => setMenuOpen(false)}
+                  className="flex items-center justify-between px-4 py-3 rounded-xl hover:bg-green-50 transition-colors"
+                >
+                  <span className="font-medium text-gray-700">Settings</span>
                 </Link>
               </div>
             </div>
           )}
 
-          {/* Profile & Sign Out OR Login & Register */}
           <div className="p-4">
             {user ? (
               <>
-                <Link
-                  href="/profile"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-3 py-3 px-4 hover:bg-green-50 rounded-xl transition-colors mb-2"
-                >
-                  <div className="w-9 h-9 flex items-center justify-center bg-[#F3F4F6] rounded-full">
-                    <User size={18} className="text-gray-500" />
-                  </div>
-                  <span className="text-[#364153] font-medium">
-                    {user?.name || "User Profile"}
-                  </span>
-                </Link>
-
                 <button
                   onClick={() => {
                     handleLogout();

@@ -54,7 +54,7 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: green;
+  --primary: #22c55e;
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -89,7 +89,7 @@
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.87 0 0);
+  --primary: #22c55e;
   --primary-foreground: oklch(0.205 0 0);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
@@ -114,7 +114,7 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.556 0 0);
-  --primary: green;
+  --primary: #22c55e;
 }
 
 @layer base {
@@ -122,12 +122,12 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground ;
+    @apply bg-background text-foreground;
   }
   html {
     @apply font-sans;
   }
-   .container {
+  .container {
     @apply mx-auto px-4;
   }
 }
@@ -165,13 +165,16 @@
   width: 48px !important;
   height: 48px !important;
   border-radius: 50% !important;
-  margin-inline: 10px !important;
+  margin-inline: 12px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  padding: 0 !important;
   transition: all 0.3s;
 }
 .swiper-button-next:hover,
-.swiper-button-prev:hover{
-transform: scale(1.1);
-background-color: rgb(255, 255, 255, 1) !important;
+.swiper-button-prev:hover {
+  transform: translateY(-50%) scale(1.1) !important;
+  background-color: rgb(255, 255, 255, 1) !important;
 }
 .swiper-button-next svg,
 .swiper-button-prev svg {
@@ -197,6 +200,37 @@ background-color: rgb(255, 255, 255, 1) !important;
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #555;
+}
+
+@layer utilities {
+  .animate-beat {
+    animation: beat 1.2s ease-in-out infinite;
+  }
+
+  .animate-fade {
+    animation: fadeIn 0.75s ease-out both;
+  }
+}
+
+@keyframes beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .scrollbar-hide::-webkit-scrollbar {

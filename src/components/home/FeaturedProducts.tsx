@@ -9,7 +9,7 @@ import {
   removeFromWishlist,
 } from "@/components/services/apiCall";
 import { Product } from "@/types/index";
-import Loader from "@/components/ui/Loader";
+import PageLoader from "@/components/ui/PageLoader";
 import SectionHeader from "./SectionHeader";
 import { useWishlist } from "@/context/WishlistContext";
 import toast from "react-hot-toast";
@@ -36,7 +36,7 @@ export default function FeaturedProducts() {
   const { refreshCart } = useCart();
 
   useEffect(() => {
-    getProducts(20)
+    getProducts(80)
       .then(setProducts)
       .finally(() => setLoading(false));
   }, []);
@@ -128,7 +128,7 @@ export default function FeaturedProducts() {
     }
   };
 
-  if (loading) return <Loader />;
+  if (loading) return <PageLoader />;
 
   return (
     <section className="container py-8">

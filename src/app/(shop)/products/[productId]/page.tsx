@@ -10,7 +10,14 @@ interface PageProps {
 
 export default async function productDetailsPage({ params }: PageProps) {
   const { productId } = await params;
-  const product = await getProduct(productId);
+  let product = null;
+
+  try {
+    product = await getProduct(productId);
+  } catch (error) {
+    console.error("Unable to load product:", error);
+  }
+
   if (!product) {
     return (
       <div className="py-20 text-center text-2xl font-bold">
@@ -61,7 +68,11 @@ export default async function productDetailsPage({ params }: PageProps) {
             <li className="flex items-center">
               <Link
                 className="text-gray-500 hover:text-green-600 transition flex items-center gap-1.5"
-                href={`/categories/${product?.category?.name}`}
+                href={
+                  product?.category?._id
+                    ? `/categories/${product.category._id}`
+                    : "/categories"
+                }
               >
                 {product?.category?.name}
               </Link>
@@ -81,7 +92,11 @@ export default async function productDetailsPage({ params }: PageProps) {
             </li>
             <li className="flex items-center">
               <Link
-                href={`/brands/${product?.brand?.name}`}
+                href={
+                  product?.brand?._id
+                    ? `/brands/${product.brand._id}`
+                    : "/brands"
+                }
                 className="text-gray-500 hover:text-green-600 transition flex items-center gap-1.5"
               >
                 {product?.brand?.name}
@@ -116,7 +131,11 @@ export default async function productDetailsPage({ params }: PageProps) {
               <div className="bg-white rounded-xl shadow-sm p-6">
                 <div className="flex flex-wrap gap-2 mb-4">
                   <Link
-                    href={`/categories/${product?.category?.name}`}
+                    href={
+                      product?.category?._id
+                        ? `/categories/${product.category._id}`
+                        : "/categories"
+                    }
                     className="bg-green-50 text-green-700 text-xs px-3 py-1.5 rounded-full hover:bg-green-100 transition"
                   >
                     {product?.category?.name}
@@ -309,8 +328,10 @@ export default async function productDetailsPage({ params }: PageProps) {
         </div>
       </section>
       <ProductReviews product={product} />
-      <ProductSuggest categoryId={product.category._id} 
-  currentProductId={product._id}  />
+      <ProductSuggest
+        categoryId={product.category._id}
+        currentProductId={product._id}
+      />
     </>
   );
 }

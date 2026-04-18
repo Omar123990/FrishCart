@@ -53,7 +53,7 @@ export default function MainSlider() {
               <div className="absolute inset-0 bg-linear-to-r from-green-500/90 to-green-400/50 " />
 
               <div className="container mx-auto h-full">
-                <div className="relative z-10 flex flex-col justify-center h-full">
+                <div className="pl-2 relative z-10 flex flex-col justify-center h-full">
                   <h2
                     className="text-white text-3xl font-bold mb-4 max-w-96"
                     data-swiper-parallax="-300"

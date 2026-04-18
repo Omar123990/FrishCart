@@ -78,6 +78,7 @@ export default function ProductGallery({ images }: ProductGalleryProps) {
                 src={imgUrl}
                 alt={`Thumbnail ${index + 1}`}
                 fill
+                sizes="144px"
                 className="object-contain w-full h-full"
               />
             </div>

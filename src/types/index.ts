@@ -72,3 +72,11 @@ export interface Brand {
   slug: string;
   image: string;
 }
+
+export interface Address {
+  _id: string;
+  alias: string;
+  details: string;
+  phone: string;
+  city: string;
+}

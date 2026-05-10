@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Star, Heart, RefreshCw, Eye, Loader2, Check } from "lucide-react";
+import { motion } from "framer-motion";
 import {
   getProducts,
   addToWishlist,
@@ -140,7 +141,7 @@ export default function FeaturedProducts() {
       />
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-        {products.map((product) => {
+        {products.map((product, index) => {
           const hasDiscount =
             product.priceAfterDiscount &&
             product.priceAfterDiscount < product.price;
@@ -155,8 +156,13 @@ export default function FeaturedProducts() {
           const isFavorited = wishlist.includes(product._id);
 
           return (
-            <div
+            <motion.div
               key={product._id}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, delay: index * 0.05 }}
+              whileHover={{ scale: 1.02 }}
               className="border border-gray-200 rounded-xl p-3 hover:shadow-md hover:-translate-y-2 duration-200 transition"
             >
               <div className="relative overflow-hidden rounded-lg mb-3">
@@ -280,7 +286,7 @@ export default function FeaturedProducts() {
                   );
                 })()}
               </div>
-            </div>
+            </motion.div>
           );
         })}
       </div>

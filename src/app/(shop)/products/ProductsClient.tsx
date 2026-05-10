@@ -34,10 +34,12 @@ interface CustomSession {
 export default function ProductsClient() {
   const searchParams = useSearchParams();
   const categoryId = searchParams.get("category");
+  const searchQuery = searchParams.get("search");
 
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [categoryName, setCategoryName] = useState<string>("All Products");
+  const [filteredProducts, setFilteredProducts] = useState<Product[]>([]);
 
   const [loadingCartItems, setLoadingCartItems] = useState<
     Record<string, boolean>
@@ -81,6 +83,30 @@ export default function ProductsClient() {
       })
       .finally(() => setLoading(false));
   }, [categoryId]);
+
+  useEffect(() => {
+    let filtered = products;
+
+    if (searchQuery) {
+      filtered = products.filter(
+        (product) =>
+          product.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          product.description
+            ?.toLowerCase()
+            .includes(searchQuery.toLowerCase()) ||
+          product.category.name
+            .toLowerCase()
+            .includes(searchQuery.toLowerCase()),
+      );
+      setCategoryName(`Search results for "${searchQuery}"`);
+    } else if (categoryId) {
+      // Keep category filter
+    } else {
+      setCategoryName("All Products");
+    }
+
+    setFilteredProducts(filtered);
+  }, [products, searchQuery, categoryId]);
 
   const toggleWishlist = async (productId: string) => {
     const token =
@@ -307,7 +333,7 @@ export default function ProductsClient() {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-            {products.map((product: Product) => {
+            {filteredProducts.map((product: Product) => {
               const hasDiscount =
                 product.priceAfterDiscount &&
                 product.priceAfterDiscount < product.price;

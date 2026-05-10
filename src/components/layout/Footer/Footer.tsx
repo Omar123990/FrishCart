@@ -1,6 +1,8 @@
+"use client";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
+import { motion } from "framer-motion";
 
 export default function Footer() {
   const services = [
@@ -118,7 +120,14 @@ export default function Footer() {
         <div className="container py-6">
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {services.map((service, i) => (
-              <div key={i} className="flex items-center gap-3">
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.5, delay: i * 0.1 }}
+                className="flex items-center gap-3"
+              >
                 <div className="w-12 h-12 bg-green-100 flex rounded-[12px] items-center justify-center shrink-0">
                   {service.icon}
                 </div>
@@ -128,7 +137,7 @@ export default function Footer() {
                   </h4>
                   <p className="text-gray-500 text-xs">{service.p}</p>
                 </div>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -294,8 +303,14 @@ export default function Footer() {
               </div>
             </div>
 
-            {Object.entries(footerLinks).map(([title, links]) => (
-              <div key={title}>
+            {Object.entries(footerLinks).map(([title, links], index) => (
+              <motion.div
+                key={title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+              >
                 <h3 className="font-semibold text-[18px] leading-7 text-white mb-5">
                   {title}
                 </h3>
@@ -308,7 +323,7 @@ export default function Footer() {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -323,8 +338,15 @@ export default function Footer() {
                 { label: "Visa" },
                 { label: "Mastercard" },
                 { label: "Paypal" },
-              ].map((method) => (
-                <div key={method.label} className="flex items-center gap-2">
+              ].map((method, index) => (
+                <motion.div
+                  key={method.label}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.2 }}
+                  transition={{ duration: 0.4, delay: index * 0.05 }}
+                  className="flex items-center gap-2"
+                >
                   <svg
                     width="18"
                     height="14"
@@ -340,7 +362,7 @@ export default function Footer() {
                   <span className="font-medium leading-5 text-[#6A7282] text-[14px]">
                     {method.label}
                   </span>
-                </div>
+                </motion.div>
               ))}
             </div>
           </div>

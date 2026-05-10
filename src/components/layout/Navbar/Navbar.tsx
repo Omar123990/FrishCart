@@ -1,16 +1,8 @@
 "use client";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import {
-  User,
-  Menu,
-  Search,
-  HelpCircle,
-  LogOut,
-  Heart,
-  ShoppingCart,
-  ChevronDown,
-} from "lucide-react";
+import { useRouter } from "next/navigation";
+import { User, Menu, Search, HelpCircle, LogOut } from "lucide-react";
 import Image from "next/image";
 import { removeToken } from "@/lib/auth";
 import { signOut } from "next-auth/react";
@@ -33,8 +25,8 @@ const navLinks = [
 export default function Navbar() {
   const [showTop, setShowTop] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [profileOpen, setProfileOpen] = useState(false);
-  const profileRef = useRef<HTMLDivElement | null>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const router = useRouter();
   const { user } = useAuth();
 
   const handleLogout = () => {
@@ -42,18 +34,12 @@ export default function Navbar() {
     signOut({ callbackUrl: "/" });
   };
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        profileRef.current &&
-        !profileRef.current.contains(event.target as Node)
-      ) {
-        setProfileOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      router.push(`/products?search=${encodeURIComponent(searchQuery.trim())}`);
+    }
+  };
 
   useEffect(() => {
     const handleScroll = () => setShowTop(window.scrollY < 50);
@@ -233,11 +219,16 @@ export default function Navbar() {
             />
           </Link>
 
-          <form className="hidden lg:flex flex-1 max-w-2xl">
+          <form
+            onSubmit={handleSearch}
+            className="hidden lg:flex flex-1 max-w-2xl"
+          >
             <div className="relative w-full">
               <input
                 type="text"
                 placeholder="Search for products, brands and more..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full px-5 py-3 pr-12 rounded-full border border-gray-200 bg-gray-50/50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-green-500/20 focus:border-green-500 transition-all text-sm"
               />
               <button className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-green-600 text-white flex items-center justify-center hover:bg-green-700 transition-colors">
@@ -435,16 +426,18 @@ export default function Navbar() {
         <div className="flex-1 overflow-y-auto">
           {/* Search */}
           <div className="px-5 py-4 border-b border-gray-100">
-            <div className="relative">
+            <form onSubmit={handleSearch} className="relative">
               <input
                 type="text"
                 placeholder="Search for products..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full px-4 py-3 pr-12 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary text-sm"
               />
               <button className="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-[#16A34A] text-white flex items-center justify-center">
                 <Search size={13} />
               </button>
-            </div>
+            </form>
           </div>
 
           {/* Nav Links */}

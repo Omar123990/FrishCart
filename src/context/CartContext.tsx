@@ -4,6 +4,7 @@ import {
   useContext,
   useState,
   useEffect,
+  useCallback,
   ReactNode,
 } from "react";
 import Cookies from "js-cookie";
@@ -13,7 +14,7 @@ import { useAuth } from "@/context/AuthContext";
 interface CartContextType {
   cartCount: number;
   setCartCount: (count: number) => void;
-  refreshCart: () => void;
+  refreshCart: () => Promise<void>;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -22,42 +23,30 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [cartCount, setCartCount] = useState(0);
   const { user } = useAuth();
 
-  useEffect(() => {
-    const fetchCart = async () => {
-      const token = Cookies.get("token");
-      if (!token) {
-        setCartCount(0);
-        return;
-      }
-
-      try {
-        const res = await getCart(token);
-        if (res && res.status === "success") {
-          setCartCount(res.numOfCartItems || 0);
-        }
-      } catch (error) {
-        console.error("Failed to fetch cart:", error);
-      }
-    };
-
-    fetchCart();
-  }, [user]);
-
-  const refreshCart = async () => {
+  const refreshCart = useCallback(async () => {
     const token = Cookies.get("token");
     if (!token) {
       setCartCount(0);
       return;
     }
+
     try {
       const res = await getCart(token);
-      if (res && res.status === "success") {
+      if (res?.status === "success") {
         setCartCount(res.numOfCartItems || 0);
       }
     } catch (error) {
       console.error("Failed to fetch cart:", error);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    const loadCart = async () => {
+      await refreshCart();
+    };
+
+    loadCart();
+  }, [refreshCart, user]);
 
   return (
     <CartContext.Provider

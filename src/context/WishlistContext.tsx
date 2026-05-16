@@ -4,6 +4,7 @@ import {
   useContext,
   useState,
   useEffect,
+  useCallback,
   ReactNode,
 } from "react";
 import Cookies from "js-cookie";
@@ -20,6 +21,7 @@ interface WishlistContextType {
   wishlist: string[];
   wishlistCount: number;
   setWishlist: (ids: string[]) => void;
+  refreshWishlist: () => Promise<void>;
 }
 
 const WishlistContext = createContext<WishlistContextType | undefined>(
@@ -30,27 +32,31 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   const [wishlist, setWishlistState] = useState<string[]>([]);
   const { user } = useAuth();
 
-  useEffect(() => {
-    const fetchWishlistData = async () => {
-      const token = Cookies.get("token");
-      if (!token) {
-        setWishlistState([]);
-        return;
-      }
+  const refreshWishlist = useCallback(async () => {
+    const token = Cookies.get("token");
+    if (!token) {
+      setWishlistState([]);
+      return;
+    }
 
-      try {
-        const res = await getWishlist(token);
-        if (res && res.status === "success" && Array.isArray(res.data)) {
-          const ids: string[] = res.data.map((item: WishlistItem) => item._id);
-          setWishlistState(ids);
-        }
-      } catch (error) {
-        console.error("Failed to fetch wishlist:", error);
+    try {
+      const res = await getWishlist(token);
+      if (res?.status === "success" && Array.isArray(res.data)) {
+        const ids: string[] = res.data.map((item: WishlistItem) => item._id);
+        setWishlistState(ids);
       }
+    } catch (error) {
+      console.error("Failed to fetch wishlist:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    const loadWishlist = async () => {
+      await refreshWishlist();
     };
 
-    fetchWishlistData();
-  }, [user]);
+    loadWishlist();
+  }, [refreshWishlist, user]);
 
   return (
     <WishlistContext.Provider
@@ -58,6 +64,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
         wishlist,
         wishlistCount: wishlist.length,
         setWishlist: setWishlistState,
+        refreshWishlist,
       }}
     >
       {children}

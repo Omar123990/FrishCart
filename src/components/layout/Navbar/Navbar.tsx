@@ -278,25 +278,25 @@ export default function Navbar() {
                       </Link>
                       <Link
                         className="block px-4 py-2.5 text-gray-600 hover:text-green-600 hover:bg-green-50 transition-colors"
-                        href="/products?category=6439d58a0049ad0b52b9003f"
+                        href="/products?category=electronics"
                       >
                         Electronics
                       </Link>
                       <Link
                         className="block px-4 py-2.5 text-gray-600 hover:text-green-600 hover:bg-green-50 transition-colors"
-                        href="/products?category=6439d5b90049ad0b52b90048"
+                        href="/products?category=women-fashion"
                       >
                         Women&apos;s Fashion
                       </Link>
                       <Link
                         className="block px-4 py-2.5 text-gray-600 hover:text-green-600 hover:bg-green-50 transition-colors"
-                        href="/products?category=6439d2d167d9aa4ca970649f"
+                        href="/products?category=men-fashion"
                       >
                         Men&apos;s Fashion
                       </Link>
                       <Link
                         className="block px-4 py-2.5 text-gray-600 hover:text-green-600 hover:bg-green-50 transition-colors"
-                        href="/products?category=6439d40367d9aa4ca97064a8"
+                        href="/products?category=beauty-health"
                       >
                         Beauty & Health
                       </Link>

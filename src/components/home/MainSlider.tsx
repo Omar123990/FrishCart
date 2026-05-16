@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Parallax, Pagination, Navigation, Autoplay } from "swiper/modules";
 
@@ -67,14 +68,18 @@ export default function MainSlider() {
                     {slide.subtitle}
                   </p>
                   <div className="flex gap-4" data-swiper-parallax="-100">
-                    <button
+                    <Link
+                      href="/shop"
                       className={`bg-white cursor-pointer font-semibold px-6 py-2 rounded-lg hover:scale-105 transition ${slide.btnColor}`}
                     >
-                     {slide.order ? "Order Now" : "Shop Now"} 
-                    </button>
-                    <button className="border border-white cursor-pointer text-white font-semibold px-6 py-2 rounded-lg hover:scale-105 transition">
+                      {slide.order ? "Order Now" : "Shop Now"}
+                    </Link>
+                    <Link
+                      href="/products"
+                      className="border border-white cursor-pointer text-white font-semibold px-6 py-2 rounded-lg hover:scale-105 transition"
+                    >
                       View Deals
-                    </button>
+                    </Link>
                   </div>
                 </div>
               </div>

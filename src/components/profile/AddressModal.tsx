@@ -2,7 +2,6 @@
 
 import { type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { Address } from "@/types";
 
 interface AddressFormState {
   alias: string;

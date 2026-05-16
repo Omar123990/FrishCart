@@ -188,7 +188,7 @@ export default function CartPage() {
                   <div className="p-4 sm:p-5">
                     <div className="flex gap-4 sm:gap-6">
                       <Link
-                        href={`/product/${item.product._id}`}
+                        href={`/products/${item.product._id}`}
                         className="relative shrink-0 group"
                       >
                         <div className="w-28 h-28 sm:w-32 sm:h-32 rounded-xl bg-gray-50 p-2 border border-gray-100 overflow-hidden">
@@ -204,7 +204,7 @@ export default function CartPage() {
 
                       <div className="flex-1 min-w-0 flex flex-col justify-between py-1">
                         <div>
-                          <Link href={`/product/${item.product._id}`}>
+                          <Link href={`/products/${item.product._id}`}>
                             <h3 className="text-lg font-semibold text-gray-900 hover:text-green-600 transition-colors line-clamp-1">
                               {item.product.title}
                             </h3>

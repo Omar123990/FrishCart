@@ -91,11 +91,11 @@ export default function Footer() {
     ],
     Account: [
       { label: "My Account", href: "/account" },
-      { label: "Order History", href: "/account/orders" },
+      { label: "Order History", href: "/orders" },
       { label: "Wishlist", href: "/wishlist" },
       { label: "Shopping Cart", href: "/cart" },
-      { label: "Sign In", href: "/auth/login" },
-      { label: "Create Account", href: "/auth/register" },
+      { label: "Sign In", href: "/login" },
+      { label: "Create Account", href: "/register" },
     ],
     Support: [
       { label: "Contact Us", href: "/contact" },

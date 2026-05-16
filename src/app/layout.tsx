@@ -9,10 +9,7 @@ import Navbar from "@/components/layout/Navbar/Navbar";
 import Footer from "@/components/layout/Footer/Footer";
 import PageLoader from "@/components/ui/PageLoader";
 import { Toaster } from "react-hot-toast";
-import NextAuthProvider from "@/components/providers/SessionProvider";
-import { WishlistProvider } from "@/context/WishlistContext";
-import { AuthProvider } from "@/context/AuthContext";
-import { CartProvider } from "@/context/CartContext";
+import Providers from "@/components/providers/Providers";
 
 const exo = Exo({ subsets: ["latin"] });
 
@@ -30,17 +27,11 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${exo.className} antialiased`}>
         <Toaster position="top-right" />
-        <NextAuthProvider>
-          <AuthProvider>
-            <WishlistProvider>
-              <CartProvider>
-                <Navbar />
-                <Suspense fallback={<PageLoader />}>{children}</Suspense>
-                <Footer />
-              </CartProvider>
-            </WishlistProvider>
-          </AuthProvider>
-        </NextAuthProvider>
+        <Providers>
+          <Navbar />
+          <Suspense fallback={<PageLoader />}>{children}</Suspense>
+          <Footer />
+        </Providers>
       </body>
     </html>
   );

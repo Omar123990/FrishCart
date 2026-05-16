@@ -17,7 +17,6 @@ export default function ContactPage() {
     e.preventDefault();
     setLoading(true);
 
-    // Simulate API call
     await new Promise((resolve) => setTimeout(resolve, 1000));
 
     toast.success("Message sent successfully!");
@@ -82,7 +81,7 @@ export default function ContactPage() {
                   Get in Touch
                 </h2>
                 <p className="text-gray-600 mb-6">
-                  Have a question or need help? We're here to assist you.
+                  Have a question or need help? We&apos;re here to assist you.
                 </p>
               </div>
 

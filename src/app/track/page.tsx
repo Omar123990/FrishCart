@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { motion } from "framer-motion";
+import toast from "react-hot-toast";
+import { trackOrder } from "@/components/services/apiCall";
 
 interface TrackingUpdate {
   date: string;
@@ -27,30 +30,28 @@ export default function TrackPage() {
 
   const handleTrack = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!orderNumber.trim() || !email.trim()) {
+      toast.error("Please enter both order number and email.");
+      return;
+    }
+
     setLoading(true);
+    setTrackingResult(null);
 
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-
-    // Mock tracking data
-    setTrackingResult({
-      orderNumber,
-      status: "In Transit",
-      estimatedDelivery: "March 15, 2024",
-      trackingNumber: "TRK123456789",
-      updates: [
-        { date: "March 10, 2024", status: "Order Placed", location: "Online" },
-        { date: "March 11, 2024", status: "Processing", location: "Warehouse" },
-        {
-          date: "March 12, 2024",
-          status: "Shipped",
-          location: "Distribution Center",
-        },
-        { date: "March 13, 2024", status: "In Transit", location: "En Route" },
-      ],
-    });
-
-    setLoading(false);
+    try {
+      const result = await trackOrder(orderNumber.trim(), email.trim());
+      if (result) {
+        setTrackingResult(result as TrackingResult);
+      } else {
+        toast.error("Unable to find your order. Please verify your details.");
+      }
+    } catch (error) {
+      console.error("Track order error:", error);
+      toast.error("Unable to track order. Please try again later.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -68,7 +69,12 @@ export default function TrackPage() {
             <span className="text-white font-medium">Track Order</span>
           </nav>
 
-          <div className="flex items-center gap-5">
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="flex items-center gap-5"
+          >
             <div className="w-14 h-14 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center shadow-xl ring-1 ring-white/30">
               <svg
                 width="24"
@@ -91,7 +97,7 @@ export default function TrackPage() {
                 Enter your order details to track your package
               </p>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
 
@@ -142,7 +148,12 @@ export default function TrackPage() {
           </div>
 
           {trackingResult && (
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+            <motion.div
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, delay: 0.1 }}
+              className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6"
+            >
               <h3 className="text-lg font-bold text-gray-900 mb-4">
                 Order #{trackingResult.orderNumber}
               </h3>
@@ -174,8 +185,11 @@ export default function TrackPage() {
                 </h4>
                 {trackingResult.updates.map(
                   (update: TrackingUpdate, index: number) => (
-                    <div
+                    <motion.div
                       key={index}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ duration: 0.25, delay: index * 0.05 }}
                       className="flex items-start gap-3 pb-3 border-b border-gray-100 last:border-b-0"
                     >
                       <div className="w-2 h-2 rounded-full bg-green-500 mt-2"></div>
@@ -187,11 +201,11 @@ export default function TrackPage() {
                           {update.date} • {update.location}
                         </p>
                       </div>
-                    </div>
+                    </motion.div>
                   ),
                 )}
               </div>
-            </div>
+            </motion.div>
           )}
 
           <div className="text-center mt-8">

@@ -34,6 +34,7 @@ export default function WishlistPage() {
   useEffect(() => {
     const token = Cookies.get("token");
     if (!token) {
+      setLoading(false);
       router.replace("/login");
       return;
     }

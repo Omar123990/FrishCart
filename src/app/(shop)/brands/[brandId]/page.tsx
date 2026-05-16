@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getBrandById, getProducts } from "@/components/services/apiCall";
-import { Brand, Product } from "@/types/index";
+import { Product } from "@/types/index";
 
 interface BrandPageProps {
   params: Promise<{

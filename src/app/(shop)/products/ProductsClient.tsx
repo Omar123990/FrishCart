@@ -31,6 +31,9 @@ interface CustomSession {
   accessToken?: string;
 }
 
+const normalizeCategory = (value: string) =>
+  value.trim().toLowerCase().replace(/[-_]/g, " ").replace(/\s+/g, " ");
+
 export default function ProductsClient() {
   const searchParams = useSearchParams();
   const categoryId = searchParams.get("category");
@@ -62,15 +65,22 @@ export default function ProductsClient() {
     getProducts(50)
       .then((data: Product[]) => {
         if (categoryId) {
-          const filteredProducts = data.filter(
-            (p: Product) => p.category._id === categoryId,
-          );
+          const normalizedCategoryId = normalizeCategory(categoryId);
+          const filteredProducts = data.filter((p: Product) => {
+            const normalizedName = normalizeCategory(p.category.name);
+            return (
+              p.category._id === categoryId ||
+              normalizedName === normalizedCategoryId ||
+              normalizedName.includes(normalizedCategoryId)
+            );
+          });
+
           setProducts(filteredProducts);
 
           if (filteredProducts.length > 0) {
             setCategoryName(filteredProducts[0].category.name);
           } else {
-            setCategoryName("Category Not Found");
+            setCategoryName(categoryId.replace(/[-_]/g, " "));
           }
         } else {
           setProducts(data);

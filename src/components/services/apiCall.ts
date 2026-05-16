@@ -1,10 +1,13 @@
 import { ProductsResponse } from "@/types";
 
-const DEFAULT_BASE_URL = "https://ecommerce.routemisr.com/api/v1";
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || DEFAULT_BASE_URL;
+const DEFAULT_BASE_URL_V1 = "https://ecommerce.routemisr.com/api/v1";
+const DEFAULT_BASE_URL_V2 = "https://ecommerce.routemisr.com/api/v2";
+
+const BASE_URL_V1 = process.env.NEXT_PUBLIC_API_URL_V1 || DEFAULT_BASE_URL_V1;
+const BASE_URL_V2 = process.env.NEXT_PUBLIC_API_URL_V2 || DEFAULT_BASE_URL_V2;
 
 export async function getCategories() {
-  const res = await fetch(`${BASE_URL}/categories`);
+  const res = await fetch(`${BASE_URL_V1}/categories`);
   const data = await res.json();
   return data.data;
 }
@@ -15,9 +18,12 @@ export async function getProduct(id: string) {
   }
 
   try {
-    const res = await fetch(`${BASE_URL}/products/${encodeURIComponent(id)}`, {
-      cache: "no-store",
-    });
+    const res = await fetch(
+      `${BASE_URL_V1}/products/${encodeURIComponent(id)}`,
+      {
+        cache: "no-store",
+      },
+    );
 
     if (!res.ok) {
       console.error(
@@ -35,7 +41,7 @@ export async function getProduct(id: string) {
 }
 
 export async function getProducts(limit: number = 20) {
-  const res = await fetch(`${BASE_URL}/products?limit=${limit}`);
+  const res = await fetch(`${BASE_URL_V1}/products?limit=${limit}`);
   const data: ProductsResponse = await res.json();
   return data.data;
 }
@@ -47,7 +53,7 @@ export async function signUp(data: {
   rePassword: string;
   phone: string;
 }) {
-  const res = await fetch(`${BASE_URL}/auth/signup`, {
+  const res = await fetch(`${BASE_URL_V1}/auth/signup`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
@@ -57,7 +63,7 @@ export async function signUp(data: {
 }
 
 export async function signIn(data: { email: string; password: string }) {
-  const res = await fetch(`${BASE_URL}/auth/signin`, {
+  const res = await fetch(`${BASE_URL_V1}/auth/signin`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(data),
@@ -67,7 +73,7 @@ export async function signIn(data: { email: string; password: string }) {
 }
 
 export const addToWishlist = async (productId: string, token: string) => {
-  const response = await fetch(`${BASE_URL}/wishlist`, {
+  const response = await fetch(`${BASE_URL_V1}/wishlist`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -79,7 +85,7 @@ export const addToWishlist = async (productId: string, token: string) => {
 };
 
 export const removeFromWishlist = async (productId: string, token: string) => {
-  const response = await fetch(`${BASE_URL}/wishlist/${productId}`, {
+  const response = await fetch(`${BASE_URL_V1}/wishlist/${productId}`, {
     method: "DELETE",
     headers: {
       token: token,
@@ -89,7 +95,7 @@ export const removeFromWishlist = async (productId: string, token: string) => {
 };
 
 export const getWishlist = async (token: string) => {
-  const response = await fetch(`${BASE_URL}/wishlist`, {
+  const response = await fetch(`${BASE_URL_V1}/wishlist`, {
     method: "GET",
     headers: {
       token: token,
@@ -99,7 +105,7 @@ export const getWishlist = async (token: string) => {
 };
 
 export const addToCart = async (productId: string, token: string) => {
-  const res = await fetch("https://ecommerce.routemisr.com/api/v2/cart", {
+  const res = await fetch(`${BASE_URL_V2}/cart`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -113,7 +119,7 @@ export const addToCart = async (productId: string, token: string) => {
 };
 
 export async function getCart(token: string) {
-  const res = await fetch("https://ecommerce.routemisr.com/api/v2/cart", {
+  const res = await fetch(`${BASE_URL_V2}/cart`, {
     headers: {
       token,
     },
@@ -127,7 +133,7 @@ export async function getCart(token: string) {
   return data;
 }
 export async function getCartItems(token: string) {
-  const res = await fetch("https://ecommerce.routemisr.com/api/v2/cart", {
+  const res = await fetch(`${BASE_URL_V2}/cart`, {
     headers: { token },
   });
 
@@ -139,7 +145,7 @@ export async function getCartItems(token: string) {
 }
 
 export async function getWishlistProducts(token: string) {
-  const res = await fetch("https://ecommerce.routemisr.com/api/v1/wishlist", {
+  const res = await fetch(`${BASE_URL_V1}/wishlist`, {
     headers: { token },
   });
 
@@ -156,30 +162,24 @@ export async function updateCartItem(
   count: number,
   token: string,
 ) {
-  const res = await fetch(
-    `https://ecommerce.routemisr.com/api/v2/cart/${itemId}`,
-    {
-      method: "PUT",
-      headers: { token, "Content-Type": "application/json" },
-      body: JSON.stringify({ count }),
-    },
-  );
+  const res = await fetch(`${BASE_URL_V2}/cart/${itemId}`, {
+    method: "PUT",
+    headers: { token, "Content-Type": "application/json" },
+    body: JSON.stringify({ count }),
+  });
   return res.json();
 }
 
 export async function removeCartItem(itemId: string, token: string) {
-  const res = await fetch(
-    `https://ecommerce.routemisr.com/api/v2/cart/${itemId}`,
-    {
-      method: "DELETE",
-      headers: { token },
-    },
-  );
+  const res = await fetch(`${BASE_URL_V2}/cart/${itemId}`, {
+    method: "DELETE",
+    headers: { token },
+  });
   return res.json();
 }
 
 export async function clearCart(token: string) {
-  const res = await fetch("https://ecommerce.routemisr.com/api/v2/cart", {
+  const res = await fetch(`${BASE_URL_V2}/cart`, {
     method: "DELETE",
     headers: { token },
   });
@@ -187,14 +187,11 @@ export async function clearCart(token: string) {
 }
 
 export async function applyCoupon(couponName: string, token: string) {
-  const res = await fetch(
-    "https://ecommerce.routemisr.com/api/v2/cart/applyCoupon",
-    {
-      method: "PUT",
-      headers: { token, "Content-Type": "application/json" },
-      body: JSON.stringify({ couponName }),
-    },
-  );
+  const res = await fetch(`${BASE_URL_V2}/cart/applyCoupon`, {
+    method: "PUT",
+    headers: { token, "Content-Type": "application/json" },
+    body: JSON.stringify({ couponName }),
+  });
   return res.json();
 }
 
@@ -203,14 +200,11 @@ export async function createCashOrder(
   shippingAddress: { city: string; details: string; phone: string },
   token: string,
 ) {
-  const res = await fetch(
-    `https://ecommerce.routemisr.com/api/v2/orders/${cartId}`,
-    {
-      method: "POST",
-      headers: { token, "Content-Type": "application/json" },
-      body: JSON.stringify({ shippingAddress }),
-    },
-  );
+  const res = await fetch(`${BASE_URL_V2}/orders/${cartId}`, {
+    method: "POST",
+    headers: { token, "Content-Type": "application/json" },
+    body: JSON.stringify({ shippingAddress }),
+  });
   return res.json();
 }
 
@@ -225,7 +219,7 @@ export async function createOnlineOrder(
       : "http://localhost:3000";
 
   const res = await fetch(
-    `https://ecommerce.routemisr.com/api/v1/orders/checkout-session/${cartId}?url=${baseUrl}`,
+    `${BASE_URL_V1}/orders/checkout-session/${cartId}?url=${baseUrl}`,
     {
       method: "POST",
       headers: { token, "Content-Type": "application/json" },
@@ -235,28 +229,38 @@ export async function createOnlineOrder(
   return res.json();
 }
 export async function getBrands() {
-  const res = await fetch("https://ecommerce.routemisr.com/api/v1/brands");
+  const res = await fetch(`${BASE_URL_V1}/brands`);
   const data = await res.json();
   return data.data;
 }
 
 export async function getBrandById(brandId: string) {
-  const res = await fetch(
-    `https://ecommerce.routemisr.com/api/v1/brands/${brandId}`,
-  );
+  const res = await fetch(`${BASE_URL_V1}/brands/${brandId}`);
   const data = await res.json();
   return data.data;
 }
 
 export async function getUserOrders(userId: string, token: string) {
-  const res = await fetch(
-    `https://ecommerce.routemisr.com/api/v1/orders/user/${userId}`,
-    {
-      headers: { token },
-    },
-  );
+  const res = await fetch(`${BASE_URL_V1}/orders/user/${userId}`, {
+    headers: { token },
+  });
   if (!res.ok) {
     throw new Error("Failed to fetch orders");
   }
   return res.json();
+}
+
+export async function trackOrder(orderNumber: string, email: string) {
+  const res = await fetch(
+    `${BASE_URL_V1}/orders/${encodeURIComponent(orderNumber)}?email=${encodeURIComponent(
+      email,
+    )}`,
+  );
+
+  if (!res.ok) {
+    throw new Error("Unable to track order");
+  }
+
+  const data = await res.json();
+  return data.data ?? data;
 }

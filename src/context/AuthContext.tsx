@@ -29,7 +29,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
-    const interval = setInterval(() => {
+    const checkToken = () => {
       const token = Cookies.get("token");
       const currentUser = getUserFromToken();
 
@@ -38,9 +38,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } else if (!token && user) {
         setUser(null);
       }
-    }, 500);
+    };
 
-    return () => clearInterval(interval);
+    // Check once on mount
+    checkToken();
+
+    // Update on storage events (other tabs) and on window focus
+    const onStorage = () => checkToken();
+    const onFocus = () => checkToken();
+
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("focus", onFocus);
+
+    return () => {
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("focus", onFocus);
+    };
   }, [user]);
 
   return (

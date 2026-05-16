@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export default async function CategoryPage({ params }: CategoryPageProps) {
   const { categoryId } = await params;
-  const products: Product[] = await getProducts(50);
+  const products: Product[] = await getProducts(500);
   const filteredProducts = products.filter(
     (product) => product.category._id === categoryId,
   );

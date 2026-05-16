@@ -62,7 +62,7 @@ export default function ProductsClient() {
   useEffect(() => {
     setLoading(true);
 
-    getProducts(50)
+    getProducts(200)
       .then((data: Product[]) => {
         if (categoryId) {
           const normalizedCategoryId = normalizeCategory(categoryId);
